@@ -1,0 +1,754 @@
+{\rtf1\ansi\ansicpg1252\cocoartf2822
+\cocoatextscaling0\cocoaplatform0{\fonttbl\f0\fswiss\fcharset0 Helvetica;}
+{\colortbl;\red255\green255\blue255;}
+{\*\expandedcolortbl;;}
+\paperw11900\paperh16840\margl1440\margr1440\vieww25400\viewh15980\viewkind0
+\pard\tx720\tx1440\tx2160\tx2880\tx3600\tx4320\tx5040\tx5760\tx6480\tx7200\tx7920\tx8640\pardirnatural\partightenfactor0
+
+\f0\fs24 \cf0 <!DOCTYPE html>\
+<html lang="fr">\
+<head>\
+    <meta charset="UTF-8">\
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">\
+    <title>HALI&CO - Le March\'e9 des Services et de l'Emploi</title>\
+    <!-- Tailwind CSS pour le style -->\
+    <script src="https://cdn.tailwindcss.com"></script>\
+    <!-- Font Awesome pour les ic\'f4nes -->\
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />\
+    <style>\
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');\
+        body \{ font-family: 'Inter', sans-serif; \}\
+        .btn-blue \{ background-color: #2563EB; color: white; \}\
+        .btn-green \{ background-color: #22C55E; color: white; \}\
+        .btn-orange \{ background-color: #F97316; color: white; \}\
+        .bg-light-grey \{ background-color: #F3F4F6; \}\
+        .text-orange \{ color: #F97316; \}\
+        .text-blue \{ color: #2563EB; \}\
+        .text-green \{ color: #22C55E; \}\
+        .modal \{\
+            display: none;\
+            position: fixed;\
+            z-index: 1000;\
+            left: 0;\
+            top: 0;\
+            width: 100%;\
+            height: 100%;\
+            overflow: auto;\
+            background-color: rgba(0,0,0,0.4);\
+            justify-content: center;\
+            align-items: center;\
+        \}\
+    </style>\
+</head>\
+<body class="bg-light-grey min-h-screen flex flex-col items-center">\
+\
+    <!-- \'c9cran de chargement (affich\'e9 temporairement) -->\
+    <div id="loading" class="absolute inset-0 flex items-center justify-center bg-white z-50">\
+        <div class="text-center">\
+            <i class="fa-solid fa-spinner fa-spin-pulse text-4xl text-blue"></i>\
+            <p class="mt-4 text-blue">Connexion \'e0 la base de donn\'e9es...</p>\
+        </div>\
+    </div>\
+\
+    <!-- Conteneur principal de l'application -->\
+    <div id="app" class="w-full max-w-4xl p-4 md:p-8 hidden">\
+        <header class="flex flex-col md:flex-row justify-between items-center mb-6">\
+            <h1 class="text-3xl font-bold mb-4 md:mb-0">\
+                <span class="bg-orange-400 text-white px-4 py-2 rounded-lg transform -rotate-1">HALI&CO</span>\
+            </h1>\
+            <div class="flex items-center space-x-2 text-sm text-gray-500">\
+                <i class="fa-solid fa-user text-lg text-blue"></i>\
+                <span id="userIdDisplay" class="truncate font-mono"></span>\
+            </div>\
+        </header>\
+\
+        <!-- Navigation principale -->\
+        <nav class="flex justify-around bg-white rounded-lg shadow-md p-2 mb-6">\
+            <button id="nav-jobs" class="flex-1 py-3 text-center rounded-md font-semibold text-blue hover:bg-gray-100 transition-colors">\
+                <i class="fa-solid fa-briefcase mr-2"></i>Offres d'emploi\
+            </button>\
+            <button id="nav-services" class="flex-1 py-3 text-center rounded-md font-semibold text-green hover:bg-gray-100 transition-colors">\
+                <i class="fa-solid fa-hammer mr-2"></i>Services / Freelances\
+            </button>\
+            <button id="nav-messages" class="flex-1 py-3 text-center rounded-md font-semibold text-orange hover:bg-gray-100 transition-colors">\
+                <i class="fa-solid fa-envelope mr-2"></i>Messages\
+            </button>\
+            <button id="nav-profile" class="flex-1 py-3 text-center rounded-md font-semibold text-blue hover:bg-gray-100 transition-colors">\
+                <i class="fa-solid fa-user-circle mr-2"></i>Mon Profil\
+            </button>\
+            <button id="nav-admin" class="flex-1 py-3 text-center rounded-md font-semibold text-orange hover:bg-gray-100 transition-colors hidden">\
+                <i class="fa-solid fa-gear mr-2"></i>Admin\
+            </button>\
+        </nav>\
+\
+        <!-- Barre de recherche -->\
+        <div class="bg-white rounded-lg shadow-md p-4 mb-6">\
+            <div class="flex flex-col md:flex-row space-y-4 md:space-y-0 md:space-x-4">\
+                <input id="search-keyword" type="text" placeholder="Rechercher par mot-cl\'e9" class="flex-1 p-3 rounded-md bg-light-grey border border-gray-300 focus:outline-none focus:border-blue">\
+                <input id="search-location" type="text" placeholder="Localisation" class="flex-1 p-3 rounded-md bg-light-grey border border-gray-300 focus:outline-none focus:border-blue">\
+                <button id="search-button" class="btn-blue py-3 px-6 rounded-md font-semibold">\
+                    <i class="fa-solid fa-search"></i> Rechercher\
+                </button>\
+            </div>\
+        </div>\
+\
+        <!-- Zone de contenu principal -->\
+        <main class="flex-1">\
+            <section id="jobs-section" class="main-section">\
+                <div class="flex justify-between items-center mb-4">\
+                    <h2 class="text-2xl font-semibold text-blue">Offres d'emploi</h2>\
+                    <button id="post-job-btn" class="btn-orange py-2 px-4 rounded-md font-semibold text-sm shadow-md">\
+                        <i class="fa-solid fa-plus mr-2"></i>Publier\
+                    </button>\
+                </div>\
+                <div id="job-listings" class="space-y-4">\
+                    <p class="text-center text-gray-500">Chargement des offres d'emploi...</p>\
+                </div>\
+            </section>\
+\
+            <section id="services-section" class="main-section hidden">\
+                <div class="flex justify-between items-center mb-4">\
+                    <h2 class="text-2xl font-semibold text-green">Services / Freelances</h2>\
+                    <button id="create-service-btn" class="btn-orange py-2 px-4 rounded-md font-semibold text-sm shadow-md">\
+                        <i class="fa-solid fa-plus mr-2"></i>Cr\'e9er un profil\
+                    </button>\
+                </div>\
+                <div id="service-listings" class="space-y-4">\
+                    <p class="text-center text-gray-500">Chargement des profils de services...</p>\
+                </div>\
+            </section>\
+\
+            <section id="messages-section" class="main-section hidden">\
+                <h2 class="text-2xl font-semibold text-orange mb-4">Messages</h2>\
+                <div id="chat-list" class="bg-white rounded-lg shadow-md p-4 space-y-2">\
+                    <p class="text-center text-gray-500">Chargement des conversations...</p>\
+                </div>\
+                <div id="chat-view" class="hidden mt-4 bg-white rounded-lg shadow-md p-4">\
+                    <button id="back-to-chats" class="text-blue hover:underline mb-4"><i class="fa-solid fa-arrow-left mr-2"></i>Retour</button>\
+                    <div id="chat-messages" class="h-80 overflow-y-auto mb-4 border rounded p-2 bg-light-grey"></div>\
+                    <div class="flex space-x-2">\
+                        <input id="chat-input" type="text" placeholder="\'c9crire un message..." class="flex-1 p-3 rounded-md border border-gray-300 focus:outline-none focus:border-blue">\
+                        <button id="send-message-btn" class="btn-blue py-3 px-6 rounded-md font-semibold"><i class="fa-solid fa-paper-plane"></i></button>\
+                    </div>\
+                </div>\
+            </section>\
+\
+            <section id="profile-section" class="main-section hidden">\
+                <h2 class="text-2xl font-semibold text-blue mb-4">Mon Profil</h2>\
+                <div class="bg-white rounded-lg shadow-md p-6">\
+                    <p class="text-gray-500 mb-4">Cr\'e9ez votre profil pour postuler ou offrir des services.</p>\
+                    <form id="profile-form" class="space-y-6">\
+                        <div class="space-y-4">\
+                            <div>\
+                                <label for="profile-name" class="block font-semibold text-gray-700 mb-2">Nom / Nom de l'entreprise</label>\
+                                <div class="relative flex items-center">\
+                                    <i class="fa-solid fa-user-circle absolute left-3 text-gray-400"></i>\
+                                    <input id="profile-name" type="text" placeholder="Entrez votre nom ou nom d'entreprise" class="w-full p-3 pl-10 rounded-md border border-gray-300 bg-light-grey focus:outline-none focus:border-blue">\
+                                </div>\
+                            </div>\
+                            <div>\
+                                <label for="profile-type" class="block font-semibold text-gray-700 mb-2">Type de profil</label>\
+                                <div class="relative flex items-center">\
+                                    <i class="fa-solid fa-users absolute left-3 text-gray-400"></i>\
+                                    <select id="profile-type" class="w-full p-3 pl-10 rounded-md border border-gray-300 bg-light-grey focus:outline-none focus:border-blue appearance-none pr-8">\
+                                        <option value="candidate">Candidat</option>\
+                                        <option value="company">Entreprise</option>\
+                                        <option value="provider">Prestataire de services</option>\
+                                    </select>\
+                                    <i class="fa-solid fa-chevron-down absolute right-3 text-gray-400"></i>\
+                                </div>\
+                            </div>\
+                            <div>\
+                                <label for="profile-description" class="block font-semibold text-gray-700 mb-2">Description</label>\
+                                <textarea id="profile-description" placeholder="Parlez-nous de vous, de vos comp\'e9tences ou de votre entreprise" rows="4" class="w-full p-3 rounded-md border border-gray-300 bg-light-grey focus:outline-none focus:border-blue"></textarea>\
+                            </div>\
+                            <div>\
+                                <label for="profile-contact" class="block font-semibold text-gray-700 mb-2">Contact</label>\
+                                <div class="relative flex items-center">\
+                                    <i class="fa-solid fa-phone-alt absolute left-3 text-gray-400"></i>\
+                                    <input id="profile-contact" type="text" placeholder="Votre num\'e9ro de t\'e9l\'e9phone ou votre adresse e-mail" class="w-full p-3 pl-10 rounded-md border border-gray-300 bg-light-grey focus:outline-none focus:border-blue">\
+                                </div>\
+                            </div>\
+                        </div>\
+                        <button type="submit" class="btn-orange py-3 px-6 w-full rounded-md font-semibold text-lg shadow-md transition-transform transform hover:scale-105">\
+                            Enregistrer le profil\
+                        </button>\
+                    </form>\
+                </div>\
+            </section>\
+            \
+            <section id="admin-section" class="main-section hidden">\
+                <h2 class="text-2xl font-semibold text-orange mb-4">Panneau d'administration</h2>\
+                <p class="text-gray-500 mb-4">G\'e9rer les annonces et profils en cours.</p>\
+                <div id="admin-listings" class="space-y-4">\
+                    <p class="text-center text-gray-500">Chargement des donn\'e9es d'administration...</p>\
+                </div>\
+            </section>\
+        </main>\
+        \
+        <!-- Modal pour les offres d'emploi -->\
+        <div id="post-job-modal" class="modal">\
+            <div class="bg-white p-6 rounded-lg shadow-xl w-full max-w-lg mx-4">\
+                <h3 class="text-xl font-semibold text-blue mb-4">Publier une offre d'emploi</h3>\
+                <form id="post-job-form" class="space-y-4">\
+                    <div class="relative flex items-center">\
+                        <select id="job-title" required class="w-full p-3 rounded-md border bg-light-grey focus:outline-none focus:border-blue appearance-none pr-8">\
+                            <option value="" disabled selected>S\'e9lectionner un m\'e9tier...</option>\
+                            <option value="D\'e9veloppeur Web">D\'e9veloppeur Web</option>\
+                            <option value="Designer Graphique">Designer Graphique</option>\
+                            <option value="Chef de projet informatique">Chef de projet informatique</option>\
+                            <option value="Analyste de donn\'e9es">Analyste de donn\'e9es</option>\
+                            <option value="Sp\'e9cialiste en cybers\'e9curit\'e9">Sp\'e9cialiste en cybers\'e9curit\'e9</option>\
+                            <option value="Consultant Marketing">Consultant Marketing</option>\
+                            <option value="Comptable">Comptable</option>\
+                            <option value="Avocat">Avocat</option>\
+                            <option value="Agent immobilier">Agent immobilier</option>\
+                            <option value="Architecte">Architecte</option>\
+                            <option value="Ma\'e7on">Ma\'e7on</option>\
+                            <option value="Plombier">Plombier</option>\
+                            <option value="\'c9lectricien">\'c9lectricien</option>\
+                            <option value="Jardinier">Jardinier</option>\
+                            <option value="Paysagiste">Paysagiste</option>\
+                            <option value="Agriculteur">Agriculteur</option>\
+                            <option value="M\'e9decin">M\'e9decin</option>\
+                            <option value="Infirmier">Infirmier</option>\
+                            <option value="Pharmacien">Pharmacien</option>\
+                            <option value="Kin\'e9sith\'e9rapeute">Kin\'e9sith\'e9rapeute</option>\
+                            <option value="Cuisinier">Cuisinier</option>\
+                            <option value="Serveur">Serveur</option>\
+                            <option value="G\'e9rant d'h\'f4tel">G\'e9rant d'h\'f4tel</option>\
+                            <option value="Professeur">Professeur</option>\
+                            <option value="Chercheur">Chercheur</option>\
+                            <option value="Journaliste">Journaliste</option>\
+                            <option value="Photographe">Photographe</option>\
+                            <option value="Artiste">Artiste</option>\
+                            <option value="Musicien">Musicien</option>\
+                            <option value="\'c9crivain">\'c9crivain</option>\
+                            <option value="Coiffeur">Coiffeur</option>\
+                            <option value="Esth\'e9ticien">Esth\'e9ticien</option>\
+                            <option value="Chauffeur Livreur">Chauffeur Livreur</option>\
+                            <option value="Logisticien">Logisticien</option>\
+                            <option value="Autre">Autre</option>\
+                        </select>\
+                        <i class="fa-solid fa-chevron-down absolute right-3 text-gray-400 pointer-events-none"></i>\
+                    </div>\
+                    <input type="text" id="job-title-other" placeholder="Nommer le m\'e9tier..." class="w-full p-3 rounded-md border bg-light-grey hidden">\
+                    <textarea id="job-description" placeholder="Description du poste" rows="4" required class="w-full p-3 rounded-md border bg-light-grey"></textarea>\
+                    <input type="text" id="job-location" placeholder="Localisation" required class="w-full p-3 rounded-md border bg-light-grey">\
+                    <input type="text" id="job-salary" placeholder="Salaire (ex: 50K\'80)" class="w-full p-3 rounded-md border bg-light-grey">\
+                    <input type="text" id="job-contract" placeholder="Type de contrat (ex: CDI, CDD)" required class="w-full p-3 rounded-md border bg-light-grey">\
+                    <button type="submit" class="btn-orange w-full py-3 rounded-md font-semibold">Publier l'offre</button>\
+                    <button type="button" class="btn-blue w-full py-3 rounded-md font-semibold" onclick="closeModal('post-job-modal')">Annuler</button>\
+                </form>\
+            </div>\
+        </div>\
+        \
+        <!-- Modal pour la cr\'e9ation de service -->\
+        <div id="create-service-modal" class="modal">\
+            <div class="bg-white p-6 rounded-lg shadow-xl w-full max-w-lg mx-4">\
+                <h3 class="text-xl font-semibold text-green mb-4">Cr\'e9er un profil de service</h3>\
+                <form id="create-service-form" class="space-y-4">\
+                    <input type="text" id="service-title" placeholder="Titre du service (ex: Plombier expert)" required class="w-full p-3 rounded-md border bg-light-grey">\
+                    <textarea id="service-description" placeholder="Description de vos services" rows="4" required class="w-full p-3 rounded-md border bg-light-grey"></textarea>\
+                    <input type="text" id="service-rate" placeholder="Tarif (ex: 50\'80/h)" required class="w-full p-3 rounded-md border bg-light-grey">\
+                    <input type="text" id="service-location" placeholder="Zone g\'e9ographique" required class="w-full p-3 rounded-md border bg-light-grey">\
+                    <button type="submit" class="btn-orange w-full py-3 rounded-md font-semibold">Cr\'e9er le profil</button>\
+                    <button type="button" class="btn-green w-full py-3 rounded-md font-semibold" onclick="closeModal('create-service-modal')">Annuler</button>\
+                </form>\
+            </div>\
+        </div>\
+\
+        <!-- Modal g\'e9n\'e9rique pour les messages -->\
+        <div id="generic-modal" class="modal">\
+            <div class="bg-white p-6 rounded-lg shadow-xl w-full max-w-sm mx-4">\
+                <p id="modal-message" class="text-center"></p>\
+                <div class="flex justify-center mt-4 space-x-2">\
+                    <button id="modal-ok-btn" class="btn-blue py-2 px-4 rounded-md font-semibold">OK</button>\
+                    <button id="modal-cancel-btn" class="btn-orange py-2 px-4 rounded-md font-semibold hidden">Annuler</button>\
+                </div>\
+            </div>\
+        </div>\
+\
+        <!-- Modal pour les \'e9valuations -->\
+        <div id="rating-modal" class="modal">\
+            <div class="bg-white p-6 rounded-lg shadow-xl w-full max-w-lg mx-4">\
+                <h3 class="text-xl font-semibold text-green mb-4">\'c9valuer ce service</h3>\
+                <form id="rating-form" class="space-y-4">\
+                    <div>\
+                        <label for="rating-input" class="block font-semibold">Note (1-5)</label>\
+                        <input type="number" id="rating-input" min="1" max="5" required class="w-full p-3 rounded-md border bg-light-grey">\
+                    </div>\
+                    <div>\
+                        <label for="comment-input" class="block font-semibold">Commentaire</label>\
+                        <textarea id="comment-input" rows="4" required class="w-full p-3 rounded-md border bg-light-grey"></textarea>\
+                    </div>\
+                    <div class="flex justify-end space-x-2">\
+                        <button type="button" class="btn-orange py-2 px-4 rounded-md font-semibold" onclick="closeModal('rating-modal')">Annuler</button>\
+                        <button type="submit" class="btn-green py-2 px-4 rounded-md font-semibold">Soumettre</button>\
+                    </div>\
+                </form>\
+            </div>\
+        </div>\
+    </div>\
+\
+    <script type="module">\
+        import \{ initializeApp, setLogLevel \} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";\
+        import \{ getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged \} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";\
+        import \{ getFirestore, doc, getDoc, addDoc, setDoc, updateDoc, onSnapshot, collection, query, orderBy, where, serverTimestamp \} from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";\
+        \
+        // Configuration Firebase\
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';\
+        const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '\{\}');\
+\
+        // Initialisation de Firebase\
+        let app, db, auth, userId, userProfile = \{\};\
+        let currentChatId = null;\
+\
+        window.onload = function() \{\
+            try \{\
+                if (Object.keys(firebaseConfig).length > 0) \{\
+                    app = initializeApp(firebaseConfig);\
+                    db = getFirestore(app);\
+                    auth = getAuth(app);\
+                    setLogLevel('debug');\
+                \} else \{\
+                    console.error("Firebase config is empty. Please check the environment variables.");\
+                    // Fallback pour afficher l'interface m\'eame sans la BDD\
+                    setTimeout(() => \{\
+                        hideLoading();\
+                        showSection('jobs-section');\
+                    \}, 1000);\
+                    return;\
+                \}\
+            \} catch (e) \{\
+                console.error("Firebase initialization failed:", e);\
+                // Fallback pour afficher l'interface m\'eame sans la BDD\
+                setTimeout(() => \{\
+                    hideLoading();\
+                    showSection('jobs-section');\
+                \}, 1000);\
+                return;\
+            \}\
+\
+            // Authentification de l'utilisateur\
+            onAuthStateChanged(auth, async (user) => \{\
+                if (user) \{\
+                    userId = user.uid;\
+                    document.getElementById('userIdDisplay').textContent = `ID utilisateur: $\{userId.substring(0, 8)\}...`;\
+                    console.log("User authenticated:", userId);\
+                    await fetchUserProfile();\
+                    await initializeListeners();\
+                    hideLoading();\
+                    showSection('jobs-section');\
+                \} else \{\
+                    console.log("No user authenticated. Signing in...");\
+                    if (typeof __initial_auth_token !== 'undefined') \{\
+                        try \{\
+                            await signInWithCustomToken(auth, __initial_auth_token);\
+                        \} catch (error) \{\
+                            console.error("Custom token sign-in failed:", error);\
+                            await signInAnonymously(auth);\
+                        \}\
+                    \} else \{\
+                        await signInAnonymously(auth);\
+                    \}\
+                \}\
+            \});\
+        \};\
+\
+        async function fetchUserProfile() \{\
+            if (!userId) return;\
+            const profileRef = doc(db, `artifacts/$\{appId\}/users/$\{userId\}/profile`, 'myProfile');\
+            const profileSnap = await getDoc(profileRef);\
+            if (profileSnap.exists()) \{\
+                userProfile = profileSnap.data();\
+                console.log("User profile loaded:", userProfile);\
+                document.getElementById('profile-name').value = userProfile.name || '';\
+                document.getElementById('profile-type').value = userProfile.type || 'candidate';\
+                document.getElementById('profile-description').value = userProfile.description || '';\
+                document.getElementById('profile-contact').value = userProfile.contact || '';\
+                if (userProfile.type === 'admin') \{\
+                    document.getElementById('nav-admin').classList.remove('hidden');\
+                \}\
+            \}\
+        \}\
+        \
+        async function initializeListeners() \{\
+            // \'c9coute des offres d'emploi en temps r\'e9el\
+            const jobsRef = collection(db, `artifacts/$\{appId\}/public/data/jobs`);\
+            onSnapshot(jobsRef, (snapshot) => \{\
+                const jobListingsEl = document.getElementById('job-listings');\
+                jobListingsEl.innerHTML = '';\
+                if (snapshot.empty) \{\
+                    jobListingsEl.innerHTML = `<p class="text-center text-gray-500">Aucune offre d'emploi pour le moment.</p>`;\
+                \} else \{\
+                    snapshot.forEach(doc => \{\
+                        const job = doc.data();\
+                        const jobCard = `\
+                            <div class="bg-white rounded-lg shadow-md p-4 flex flex-col md:flex-row justify-between items-start md:items-center">\
+                                <div>\
+                                    <h3 class="font-bold text-lg text-blue">$\{job.title\}</h3>\
+                                    <p class="text-gray-600">$\{job.location\}</p>\
+                                    <p class="text-sm text-gray-500 mt-1">$\{job.description.substring(0, 100)\}...</p>\
+                                </div>\
+                                <div class="mt-4 md:mt-0 flex flex-col items-end space-y-2">\
+                                    <span class="text-sm text-green font-semibold">$\{job.salary\}</span>\
+                                    <span class="text-sm text-orange font-semibold">$\{job.contract\}</span>\
+                                    <button class="btn-blue py-2 px-4 rounded-md text-sm message-user-btn" data-user-id="$\{job.posterId\}">\
+                                        <i class="fa-solid fa-envelope mr-2"></i>Contacter\
+                                    </button>\
+                                </div>\
+                            </div>\
+                        `;\
+                        jobListingsEl.innerHTML += jobCard;\
+                    \});\
+                \}\
+            \});\
+\
+            // \'c9coute des services en temps r\'e9el\
+            const servicesRef = collection(db, `artifacts/$\{appId\}/public/data/services`);\
+            onSnapshot(servicesRef, (snapshot) => \{\
+                const serviceListingsEl = document.getElementById('service-listings');\
+                serviceListingsEl.innerHTML = '';\
+                if (snapshot.empty) \{\
+                    serviceListingsEl.innerHTML = `<p class="text-center text-gray-500">Aucun profil de service pour le moment.</p>`;\
+                \} else \{\
+                    snapshot.forEach(doc => \{\
+                        const service = doc.data();\
+                        const serviceCard = `\
+                            <div class="bg-white rounded-lg shadow-md p-4 flex flex-col md:flex-row justify-between items-start md:items-center">\
+                                <div>\
+                                    <h3 class="font-bold text-lg text-green">$\{service.title\}</h3>\
+                                    <p class="text-gray-600">$\{service.location\}</p>\
+                                    <p class="text-sm text-gray-500 mt-1">$\{service.description.substring(0, 100)\}...</p>\
+                                </div>\
+                                <div class="mt-4 md:mt-0 flex flex-col items-end space-y-2">\
+                                    <span class="text-sm text-blue font-semibold">$\{service.rate\}</span>\
+                                    <button class="btn-orange py-2 px-4 rounded-md text-sm message-user-btn" data-user-id="$\{service.posterId\}">\
+                                        <i class="fa-solid fa-envelope mr-2"></i>Contacter\
+                                    </button>\
+                                    <button class="btn-green py-2 px-4 rounded-md text-sm leave-rating-btn" data-service-id="$\{doc.id\}">\
+                                        <i class="fa-solid fa-star mr-2"></i>\'c9valuer\
+                                    </button>\
+                                </div>\
+                            </div>\
+                        `;\
+                        serviceListingsEl.innerHTML += serviceCard;\
+                    \});\
+                \}\
+            \});\
+\
+            // \'c9coute des conversations en temps r\'e9el\
+            const chatListRef = collection(db, `artifacts/$\{appId\}/users/$\{userId\}/chats`);\
+            onSnapshot(chatListRef, (snapshot) => \{\
+                const chatListEl = document.getElementById('chat-list');\
+                chatListEl.innerHTML = '';\
+                if (snapshot.empty) \{\
+                    chatListEl.innerHTML = `<p class="text-center text-gray-500">Pas de conversations. Envoyez un message \'e0 quelqu'un !</p>`;\
+                \} else \{\
+                    snapshot.forEach(doc => \{\
+                        const chat = doc.data();\
+                        const chatItem = `\
+                            <div class="p-4 bg-light-grey rounded-md cursor-pointer hover:bg-gray-200 transition-colors chat-item" data-chat-id="$\{doc.id\}" data-other-user-id="$\{chat.otherUser\}">\
+                                <h4 class="font-semibold text-blue">Conversation avec $\{chat.otherUserId\}</h4>\
+                                <p class="text-sm text-gray-600 truncate">$\{chat.lastMessage || '...'\}</p>\
+                            </div>\
+                        `;\
+                        chatListEl.innerHTML += chatItem;\
+                    \});\
+                \}\
+            \});\
+\
+            // \'c9coute des donn\'e9es d'administration (si l'utilisateur est admin)\
+            if (userProfile.type === 'admin') \{\
+                const adminRef = collection(db, `artifacts/$\{appId\}/public/data/jobs`);\
+                const adminRef2 = collection(db, `artifacts/$\{appId\}/public/data/services`);\
+                \
+                onSnapshot(adminRef, (snapshot) => \{\
+                    renderAdminListings(snapshot, "Offres d'emploi");\
+                \});\
+                onSnapshot(adminRef2, (snapshot) => \{\
+                    renderAdminListings(snapshot, "Profils de services");\
+                \});\
+            \}\
+        \}\
+        \
+        function renderAdminListings(snapshot, title) \{\
+            const adminListingsEl = document.getElementById('admin-listings');\
+            adminListingsEl.innerHTML = `<h3 class="text-lg font-semibold mb-2">$\{title\}</h3>`;\
+            if (snapshot.empty) \{\
+                adminListingsEl.innerHTML += `<p class="text-gray-500">Aucune donn\'e9e \'e0 afficher.</p>`;\
+            \} else \{\
+                snapshot.forEach(doc => \{\
+                    const data = doc.data();\
+                    const item = `\
+                        <div class="bg-white p-3 rounded-md shadow-sm">\
+                            <p class="font-semibold">$\{data.title\}</p>\
+                            <p class="text-sm text-gray-600">$\{JSON.stringify(data)\}</p>\
+                        </div>\
+                    `;\
+                    adminListingsEl.innerHTML += item;\
+                \});\
+            \}\
+        \}\
+        \
+\
+        // Fonctions pour la gestion des modales\
+        function showModal(id) \{ document.getElementById(id).style.display = 'flex'; \}\
+        function closeModal(id) \{ document.getElementById(id).style.display = 'none'; \}\
+        window.closeModal = closeModal;\
+\
+        function showInfoModal(message, isConfirmation = false) \{\
+            const msgEl = document.getElementById('modal-message');\
+            const okBtn = document.getElementById('modal-ok-btn');\
+            const cancelBtn = document.getElementById('modal-cancel-btn');\
+            msgEl.textContent = message;\
+            cancelBtn.classList.toggle('hidden', !isConfirmation);\
+            return new Promise(resolve => \{\
+                okBtn.onclick = () => \{ closeModal('generic-modal'); resolve(true); \};\
+                if (isConfirmation) \{\
+                    cancelBtn.onclick = () => \{ closeModal('generic-modal'); resolve(false); \};\
+                \}\
+                showModal('generic-modal');\
+            \});\
+        \}\
+        window.showInfoModal = showInfoModal;\
+\
+        // \'c9l\'e9ments de l'interface\
+        const loadingScreen = document.getElementById('loading');\
+        const appContainer = document.getElementById('app');\
+        const jobsSection = document.getElementById('jobs-section');\
+        const servicesSection = document.getElementById('services-section');\
+        const messagesSection = document.getElementById('messages-section');\
+        const profileSection = document.getElementById('profile-section');\
+        const adminSection = document.getElementById('admin-section');\
+        \
+        // Cacher l'\'e9cran de chargement et afficher l'application\
+        function hideLoading() \{\
+            loadingScreen.classList.add('hidden');\
+            appContainer.classList.remove('hidden');\
+        \}\
+\
+        // G\'e9rer les sections de l'interface\
+        function showSection(sectionId) \{\
+            const sections = [jobsSection, servicesSection, messagesSection, profileSection, adminSection];\
+            sections.forEach(section => \{\
+                section.classList.add('hidden');\
+            \});\
+            document.getElementById(sectionId).classList.remove('hidden');\
+        \}\
+\
+        // \'c9v\'e9nements des boutons de navigation\
+        document.getElementById('nav-jobs').addEventListener('click', () => \{ showSection('jobs-section'); \});\
+        document.getElementById('nav-services').addEventListener('click', () => \{ showSection('services-section'); \});\
+        document.getElementById('nav-messages').addEventListener('click', () => \{ showSection('messages-section'); \});\
+        document.getElementById('nav-profile').addEventListener('click', () => \{ showSection('profile-section'); \});\
+        document.getElementById('nav-admin').addEventListener('click', () => \{ showSection('admin-section'); \});\
+\
+        // \'c9v\'e9nements des boutons d'action (affichent des modales)\
+        document.getElementById('post-job-btn').addEventListener('click', () => showModal('post-job-modal'));\
+        document.getElementById('create-service-btn').addEventListener('click', () => showModal('create-service-modal'));\
+\
+        // Soumission du formulaire d'offre d'emploi\
+        document.getElementById('post-job-form').addEventListener('submit', async (e) => \{\
+            e.preventDefault();\
+            const jobTitle = document.getElementById('job-title').value === 'Autre' ? document.getElementById('job-title-other').value : document.getElementById('job-title').value;\
+            const jobDescription = document.getElementById('job-description').value;\
+            const jobLocation = document.getElementById('job-location').value;\
+            const jobSalary = document.getElementById('job-salary').value;\
+            const jobContract = document.getElementById('job-contract').value;\
+\
+            try \{\
+                const jobsRef = collection(db, `artifacts/$\{appId\}/public/data/jobs`);\
+                await addDoc(jobsRef, \{\
+                    title: jobTitle,\
+                    description: jobDescription,\
+                    location: jobLocation,\
+                    salary: jobSalary,\
+                    contract: jobContract,\
+                    posterId: userId,\
+                    createdAt: serverTimestamp(),\
+                \});\
+                closeModal('post-job-modal');\
+                showInfoModal("L'offre d'emploi a \'e9t\'e9 publi\'e9e !");\
+            \} catch (error) \{\
+                console.error("Erreur lors de la publication de l'offre: ", error);\
+                showInfoModal("Une erreur est survenue lors de la publication.");\
+            \}\
+        \});\
+\
+        // Soumission du formulaire de service\
+        document.getElementById('create-service-form').addEventListener('submit', async (e) => \{\
+            e.preventDefault();\
+            const serviceTitle = document.getElementById('service-title').value;\
+            const serviceDescription = document.getElementById('service-description').value;\
+            const serviceRate = document.getElementById('service-rate').value;\
+            const serviceLocation = document.getElementById('service-location').value;\
+\
+            try \{\
+                const servicesRef = collection(db, `artifacts/$\{appId\}/public/data/services`);\
+                await addDoc(servicesRef, \{\
+                    title: serviceTitle,\
+                    description: serviceDescription,\
+                    rate: serviceRate,\
+                    location: serviceLocation,\
+                    posterId: userId,\
+                    createdAt: serverTimestamp(),\
+                \});\
+                closeModal('create-service-modal');\
+                showInfoModal("Votre profil de service a \'e9t\'e9 cr\'e9\'e9 !");\
+            \} catch (error) \{\
+                console.error("Erreur lors de la cr\'e9ation du service: ", error);\
+                showInfoModal("Une erreur est survenue lors de la cr\'e9ation du profil.");\
+            \}\
+        \});\
+\
+        // Soumission du formulaire de profil\
+        document.getElementById('profile-form').addEventListener('submit', async (e) => \{\
+            e.preventDefault();\
+            const profileName = document.getElementById('profile-name').value;\
+            const profileType = document.getElementById('profile-type').value;\
+            const profileDescription = document.getElementById('profile-description').value;\
+            const profileContact = document.getElementById('profile-contact').value;\
+\
+            try \{\
+                const profileRef = doc(db, `artifacts/$\{appId\}/users/$\{userId\}/profile`, 'myProfile');\
+                await setDoc(profileRef, \{\
+                    name: profileName,\
+                    type: profileType,\
+                    description: profileDescription,\
+                    contact: profileContact,\
+                \}, \{ merge: true \});\
+                showInfoModal("Votre profil a \'e9t\'e9 mis \'e0 jour !");\
+            \} catch (error) \{\
+                console.error("Erreur lors de la mise \'e0 jour du profil: ", error);\
+                showInfoModal("Une erreur est survenue lors de la mise \'e0 jour du profil.");\
+            \}\
+        \});\
+\
+        // Gestion de la messagerie\
+        document.getElementById('chat-list').addEventListener('click', (e) => \{\
+            const chatItem = e.target.closest('.chat-item');\
+            if (chatItem) \{\
+                currentChatId = chatItem.dataset.chatId;\
+                showSection('messages-section');\
+                document.getElementById('chat-list').classList.add('hidden');\
+                document.getElementById('chat-view').classList.remove('hidden');\
+                loadChatMessages(currentChatId);\
+            \}\
+        \});\
+\
+        document.getElementById('back-to-chats').addEventListener('click', () => \{\
+            document.getElementById('chat-list').classList.remove('hidden');\
+            document.getElementById('chat-view').classList.add('hidden');\
+            currentChatId = null;\
+        \});\
+\
+        async function loadChatMessages(chatId) \{\
+            const chatMessagesEl = document.getElementById('chat-messages');\
+            const messagesRef = collection(db, `artifacts/$\{appId\}/users/$\{userId\}/chats/$\{chatId\}/messages`);\
+            const q = query(messagesRef, orderBy('createdAt'));\
+\
+            onSnapshot(q, (snapshot) => \{\
+                chatMessagesEl.innerHTML = '';\
+                snapshot.forEach(doc => \{\
+                    const message = doc.data();\
+                    const isMyMessage = message.senderId === userId;\
+                    const messageClass = isMyMessage ? 'bg-blue text-white ml-auto' : 'bg-gray-200 text-gray-800 mr-auto';\
+                    const messageBubble = `\
+                        <div class="flex $\{isMyMessage ? 'justify-end' : 'justify-start'\} mb-2">\
+                            <div class="rounded-lg p-3 max-w-xs $\{messageClass\}">\
+                                <p class="text-sm break-words">$\{message.text\}</p>\
+                            </div>\
+                        </div>\
+                    `;\
+                    chatMessagesEl.innerHTML += messageBubble;\
+                \});\
+                chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;\
+            \});\
+        \}\
+        \
+        document.getElementById('send-message-btn').addEventListener('click', sendMessage);\
+        document.getElementById('chat-input').addEventListener('keypress', (e) => \{\
+            if (e.key === 'Enter') \{\
+                sendMessage();\
+            \}\
+        \});\
+\
+        async function sendMessage() \{\
+            const chatInput = document.getElementById('chat-input');\
+            const text = chatInput.value.trim();\
+            if (!text || !currentChatId) return;\
+\
+            const messageRef = collection(db, `artifacts/$\{appId\}/users/$\{userId\}/chats/$\{currentChatId\}/messages`);\
+            await addDoc(messageRef, \{\
+                senderId: userId,\
+                text,\
+                createdAt: serverTimestamp(),\
+            \});\
+\
+            // Mettre \'e0 jour la conversation du destinataire\
+            const otherUserId = currentChatId; // Simplifi\'e9 pour cet exemple\
+            const otherUserChatRef = collection(db, `artifacts/$\{appId\}/users/$\{otherUserId\}/chats/$\{userId\}/messages`);\
+            await addDoc(otherUserChatRef, \{\
+                senderId: userId,\
+                text,\
+                createdAt: serverTimestamp(),\
+            \});\
+\
+            chatInput.value = '';\
+        \}\
+\
+        // \'c9v\'e9nements des boutons de contact\
+        document.addEventListener('click', async (e) => \{\
+            if (e.target.matches('.message-user-btn')) \{\
+                const otherUserId = e.target.dataset.userId;\
+                if (!otherUserId || otherUserId === userId) \{\
+                    showInfoModal("Vous ne pouvez pas vous contacter vous-m\'eame.");\
+                    return;\
+                \}\
+                const chatRef = doc(db, `artifacts/$\{appId\}/users/$\{userId\}/chats`, otherUserId);\
+                await setDoc(chatRef, \{\
+                    otherUserId,\
+                    lastMessage: 'D\'e9but de la conversation',\
+                    createdAt: serverTimestamp(),\
+                \}, \{ merge: true \});\
+                currentChatId = otherUserId;\
+                showSection('messages-section');\
+                document.getElementById('chat-list').classList.add('hidden');\
+                document.getElementById('chat-view').classList.remove('hidden');\
+                loadChatMessages(currentChatId);\
+            \}\
+            if (e.target.matches('.leave-rating-btn')) \{\
+                const serviceId = e.target.dataset.serviceId;\
+                showModal('rating-modal');\
+                const ratingForm = document.getElementById('rating-form');\
+                ratingForm.onsubmit = async (event) => \{\
+                    event.preventDefault();\
+                    const rating = document.getElementById('rating-input').value;\
+                    const comment = document.getElementById('comment-input').value;\
+\
+                    try \{\
+                        const serviceRef = doc(db, `artifacts/$\{appId\}/public/data/services`, serviceId);\
+                        const serviceDoc = await getDoc(serviceRef);\
+                        const currentRatings = serviceDoc.data().ratings || [];\
+                        currentRatings.push(\{\
+                            rating: parseInt(rating),\
+                            comment,\
+                            raterId: userId,\
+                            createdAt: serverTimestamp(),\
+                        \});\
+                        await updateDoc(serviceRef, \{ ratings: currentRatings \});\
+                        closeModal('rating-modal');\
+                        showInfoModal("Votre \'e9valuation a \'e9t\'e9 soumise avec succ\'e8s !");\
+                    \} catch (error) \{\
+                        console.error("Erreur lors de la soumission de l'\'e9valuation: ", error);\
+                        showInfoModal("Une erreur est survenue lors de l'\'e9valuation.");\
+                    \}\
+                \};\
+            \}\
+        \});\
+    </script>\
+</body>\
+</html>\
+}
